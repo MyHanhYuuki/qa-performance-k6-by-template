@@ -1,0 +1,7 @@
+{
+  "targets": [
+    { "origin": "http://qp-app:3333", "role": "system under test inside the Docker network (k6 calls this)" },
+    { "origin": "http://127.0.0.1:3333", "role": "same system from the host (readiness, server metrics)" }
+  ],
+  "loopbackAliases": true
+}

@@ -1,0 +1,50 @@
+# System under test (QuickPizza 0.15.32 + PostgreSQL 18.7) and load generator (k6 2.4.0), images pinned by digest,
+# CPU / memory limits on the system and its database (tooling-performance-k6.md section 3). Started by
+# scripts/run-k6.mjs; the app port is open on 127.0.0.1 only. The database has no published port and trusts
+# connections inside this private network only, so no password is stored in the project.
+# Networks: k6 joins only "sut", an internal network shared with the app, so a request of the journey to any other host
+# fails at run time (PF-02); the app also joins "default" to reach the database and publish its port.
+name: qa-perf
+networks:
+  default: {}
+  sut:
+    internal: true
+services:
+  db:
+    image: postgres@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579 # postgres:18.7
+    container_name: qp-db
+    environment:
+      POSTGRES_HOST_AUTH_METHOD: trust
+      POSTGRES_DB: quickpizza_db
+    cpus: 1
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d quickpizza_db"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  app:
+    image: ghcr.io/grafana/quickpizza-local@sha256:43c33138705e78ec26a0f057e0e6144663ddb7a82a66bb7a0083245965a70244 # 0.15.32
+    container_name: qp-app
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      QUICKPIZZA_DB: "postgres://postgres@qp-db:5432/quickpizza_db?sslmode=disable"
+    # Fault injection of a control run (QUICKPIZZA_DELAY_*, QUICKPIZZA_FAIL_RATE_*), written by run-k6.mjs --app-env
+    env_file:
+      - path: ./test-results/k6/app.env
+        required: false
+    networks: [default, sut]
+    ports:
+      - "127.0.0.1:3333:3333"
+    cpus: 2
+    mem_limit: 512m
+  k6:
+    image: grafana/k6@sha256:d41bb79cd8de5a7ad619b53570e3712633e8bff0937010a5c6c57a4747e7a276 # 2.4.0
+    profiles: [tools]
+    networks: [sut]
+    working_dir: /work
+    volumes:
+      - ./:/work:ro
+      - ./test-results/k6/out:/out

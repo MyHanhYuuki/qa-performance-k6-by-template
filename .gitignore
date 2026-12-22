@@ -1,0 +1,13 @@
+# Project made from the kit starter (tooling-performance-k6.md section 8). Not committed: packages, secrets, draft runs.
+node_modules/
+/test-results/
+
+# Secrets only in .env (C-39); .env.example holds variable names only
+.env
+.env.*
+!.env.example
+
+# Machine or session only
+.claude/settings.local.json
+CLAUDE.local.md
+qa-runs/**/.qa-state.json

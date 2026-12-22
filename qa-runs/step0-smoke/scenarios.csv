@@ -1,0 +1,2 @@
+id,shape,executor,rate,duration,vus,nfr_ids,notes
+SCN-01,smoke,constant-vus,,30s,1,,"bước 0: smoke nháp của code mẫu, không chấm điểm; xoá thư mục khi có feature thật"

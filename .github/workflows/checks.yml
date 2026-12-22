@@ -1,0 +1,56 @@
+# Checks that need no system under test: syntax, unit tests, k6 and document checkers, SLO table rebuilt from the
+# committed official runs. No load is generated in CI: load runs happen on the approved local stack only.
+name: checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci
+      - id: lint
+        run: npm run lint
+      - id: unit
+        if: always() && steps.lint.conclusion != 'skipped'
+        run: npm test
+      - id: k6
+        if: always() && steps.lint.conclusion != 'skipped'
+        run: npm run check:k6
+      - id: docs
+        if: always() && steps.lint.conclusion != 'skipped'
+        run: npm run check:docs
+      - id: slo
+        if: always() && steps.lint.conclusion != 'skipped'
+        name: slo (khớp bản đã commit)
+        run: |
+          npm run slo
+          # status, not diff: an slo.md never committed is untracked and invisible to git diff
+          git status --porcelain -- qa-runs
+          test -z "$(git status --porcelain -- qa-runs)"
+      - name: Tóm tắt
+        if: always()
+        run: |
+          {
+            echo "| Kiểm | Kết quả |"
+            echo "|---|---|"
+            echo "| lint | ${{ steps.lint.outcome }} |"
+            echo "| test đơn vị | ${{ steps.unit.outcome }} |"
+            echo "| check:k6 | ${{ steps.k6.outcome }} |"
+            echo "| check:docs | ${{ steps.docs.outcome }} |"
+            echo "| slo khớp bản đã commit | ${{ steps.slo.outcome }} |"
+            echo ""
+            echo "Không tạo tải trong CI; số đo lấy từ lần chạy chính thức đã commit trong \`qa-runs/\`."
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,6 @@
+[
+  {},
+  { "maxCaloriesPerSlice": 1000 },
+  { "mustBeVegetarian": true },
+  { "excludedIngredients": ["Pepperoni"], "maxNumberOfToppings": 5, "minNumberOfToppings": 2 }
+]
