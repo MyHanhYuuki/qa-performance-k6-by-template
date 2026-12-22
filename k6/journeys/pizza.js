@@ -6,6 +6,7 @@
 // GET /api/pizza/{id}, GET /api/ingredients/{type} (tag journey:background). Canary: GET /api/quotes, 1 VU.
 import http from 'k6/http';
 import { check, sleep } from 'k6';
+import exec from 'k6/execution';
 import { loadRun } from '../lib/config.js';
 import { pizzaOk, pizzaVegetarianOk, pizzaId, pizzaByIdOk, ingredientsOk, quotesOk } from '../lib/checks.js';
 import { restrictionsFor } from '../lib/data.js';
@@ -14,12 +15,21 @@ import { makeSummary } from '../lib/summary.js';
 const FEATURE = __ENV.FEATURE;
 if (!FEATURE || !/^[A-Za-z0-9._-]+$/.test(FEATURE)) throw new Error('Thiếu hay sai biến FEATURE (tên thư mục qa-runs/<feature>)');
 
+// Thirds of the main scenario's progress: p95 of POST /api/pizza per third shows a slow degradation in a long run (soak,
+// Q12). Reported only, never an NFR threshold.
+const PHASES = ['early', 'mid', 'late'];
+function phaseNow() {
+  const p = exec.scenario.progress;
+  return p < 1 / 3 ? PHASES[0] : p < 2 / 3 ? PHASES[1] : PHASES[2];
+}
+
 const run = loadRun({
   env: __ENV,
   targetsText: open('../../qa-targets.json'),
   scenariosText: open(`../../qa-runs/${FEATURE}/scenarios.csv`),
   nfrText: open(`../../qa-runs/${FEATURE}/nfr.csv`),
-  report: ['http_req_duration{journey:pizza}', 'http_req_duration{journey:background}', 'checks{journey:pizza}', 'checks{journey:background}'],
+  report: ['http_req_duration{journey:pizza}', 'http_req_duration{journey:background}', 'checks{journey:pizza}', 'checks{journey:background}',
+    ...PHASES.map((p) => `http_req_duration{journey:pizza,phase:${p}}`)],
 });
 const BASE = run.baseUrl;
 const INGREDIENT_TYPES = ['olive_oil', 'tomato', 'mozzarella', 'topping'];
@@ -45,7 +55,7 @@ export function journey(data) {
   const auth = { 'Content-Type': 'application/json', Authorization: `Token ${data.token}` };
   const restrictions = restrictionsFor(__ITER + __VU);
 
-  const res = http.post(`${BASE}/api/pizza`, JSON.stringify(restrictions), { headers: auth, tags: { journey: 'pizza', name: 'POST /api/pizza' } });
+  const res = http.post(`${BASE}/api/pizza`, JSON.stringify(restrictions), { headers: auth, tags: { journey: 'pizza', name: 'POST /api/pizza', phase: phaseNow() } });
   check(res, {
     'pizza: 200, có pizza đủ trường': (r) => pizzaOk(r),
     'pizza: đúng ràng buộc chay': (r) => pizzaVegetarianOk(r, restrictions),

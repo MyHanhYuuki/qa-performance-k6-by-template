@@ -47,7 +47,7 @@ Tải mục tiêu của hành trình gợi ý pizza trên QuickPizza 0.15.32: ng
 | L ở đỉnh spike | 100 × 1,2 | 120 |
 | `preAllocatedVUs` | = L (định luật Little ở ngưỡng NFR-1) | load, soak 12; stress 60; spike 120 |
 | `maxVUs` load, soak | 5 × cấp trước: đủ cho iteration chậm tới 6 giây, quá 5 lần ngưỡng NFR-1 | 60 |
-| `maxVUs` stress, spike | λ × W ở ngưỡng NFR-4, NFR-6, làm tròn lên: đo được tới 10 giây (Q8); RAM của k6 ở mức này đo bằng lần nháp bước 3 | 50 × 10,2 = 510; 100 × 10,2 = 1 020 |
+| `maxVUs` stress, spike | λ × W ở ngưỡng NFR-4, NFR-6, làm tròn lên: đo được tới 10 giây (Q8); RAM của k6 ở mức này đọc từ mẫu `docker stats` của lần chạy chính thức (mục 6) | 50 × 10,2 = 510; 100 × 10,2 = 1 020 |
 | Iteration kế hoạch, load 5 phút | 10 × 300 | 3 000 |
 | Iteration kế hoạch, soak 30 phút | 10 × 1 800 | 18 000 (chạm trần 5 000 pizza sau khoảng 500 giây, O-06) |
 | Giây chạm trần ở stress, spike | tích phân nhịp tới 4 997 gợi ý | stress khoảng 143 giây, spike khoảng 120 giây (Q16) |

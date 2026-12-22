@@ -144,3 +144,28 @@ Không có: bước này không chạy hệ thống (theo giao việc).
 | B-01 | Q16 (gộp phiếu HITL #2): chấp nhận stress, spike chạm trần giữa lần chạy; giây chạm trần ở `workload-model.md` mục 4, `test-data.md` mục 3; Q14 sửa về phần `early` | orchestrator | |
 | G-01 | Lần nháp bước 3: SCN-05 `--control=NFR-4` đỏ NFR-4 (p95 11 106 ms) và NFR-5 (0,873); SCN-06 `--control=NFR-6` đỏ NFR-6 (11 110 ms), NFR-7 (0,884); cả hai `control-red-on-target` | orchestrator | `test-results/k6-draft/` (không commit), ghi ở `review-script-gen.md` |
 | Nhỏ | Khởi động nóng, thứ tự chạy, đỉnh spike = trần Q5 ý d, RAM k6 đọc từ lần chính thức, nhãn giả định một người dùng, dòng lịch sử mục 6, câu ngân sách viết lại | orchestrator | `workload-model.md` mục 6 |
+
+## Kiểm lại lượt 2
+
+Lượt 2 do qa-reviewer (agent con độc lập) soát ngày 2026-12-23 trên `0031c78` cộng `q-and-a.md` chưa commit; chỉ soát phần đã sửa so với từng phát hiện (`docs/qa-kit/pipeline-principles-core.md` mục 4.4).
+
+- **Kết luận lượt 2**: Đạt. Lớn B-01 và Nghi ngờ G-01 đã đóng có bằng chứng; còn 3 điểm Nhỏ mới (R2-01 → R2-03), sửa sau được.
+
+| # | Kết quả | Bằng chứng |
+|---|---|---|
+| B-01 (Lớn) | Đã sửa | Q16 ở `q-and-a.md` mục "Sau HITL #1" (Answered, chấp nhận, nạp trước vào "Cải tiến trong tương lai"); giây chạm trần stress 143, spike 120 ở `workload-model.md` mục 4 (dòng "Giây chạm trần ở stress, spike") và `test-data.md` mục 3; đặt ở mục 4 thay vì cột "Cách tính" mục 6 như đề xuất, đủ ý |
+| G-01 (Nghi ngờ) | Đã kiểm, đóng | `run-20261222T200805Z.json` (SCN-05, `control_nfr` NFR-4): NFR-4 p95 11 106 ms hỏng, kết cục `control-red-on-target`; `run-20261222T200850Z.json` (SCN-06, NFR-6): p95 11 110 ms; máy chủ không cắt phản hồi trước 11 s. Chi tiết ở `review-script-gen.md` |
+| B-02 | Đã sửa | `workload-model.md` mục 6: quyết định không tách khởi động nóng, ghi ở giới hạn của báo cáo |
+| B-03 | Đã sửa | `workload-model.md` mục 6: dòng "Thứ tự chạy" đúng đề xuất |
+| B-04 | Đã sửa | `workload-model.md` mục 6: đỉnh spike bằng trần Q5 ý d |
+| B-05 | Đã sửa một phần, xem R2-02 | `workload-model.md` mục 6: RAM k6 đọc từ lần chính thức, thiếu thì `generator-saturated` |
+| C-01 | Đã sửa | `test-data.md` mục 1: "Giả định của test-design" |
+| C-02 | Đã sửa | Q14 cột Đề xuất: "`early` (phần lớn dưới trần)" |
+| C-03 | Đã sửa | `workload-model.md` Lịch sử thay đổi: dòng mục 6 |
+| D-01 | Đã sửa | `workload-model.md` mục 6: "cộng lần nháp ... 76–102 phút, trong 75–130 phút" |
+
+| # | Vấn đề | Bằng chứng | Mức | Đề xuất |
+|---|---|---|---|---|
+| R2-01 | Q14 cột câu hỏi vẫn ghi "stress ở khoảng giây 100"; Q16 đã sửa thành 143 nhưng Q14 không trỏ sang | `q-and-a.md` Q14 | Nhỏ | Thêm vào Q14 "(đã tính lại ở Q16: khoảng giây 143)" |
+| R2-02 | `workload-model.md` mục 4 dòng `maxVUs` stress, spike vẫn ghi "RAM của k6 ở mức này đo bằng lần nháp bước 3", trái mục 6 ("không chạy nháp riêng; đọc từ lần chính thức") | `workload-model.md` mục 4, mục 6 | Nhỏ | Sửa mục 4 cho khớp mục 6 (ước lượng từ nháp SCN-06 khoảng 0,75 MiB mỗi VU, đo thật ở lần chính thức) |
+| R2-03 | Bảng "Xử lý sau review" ghi lệch cột: "orchestrator" nằm ở cột "Ở đâu", tên file ở cột "Người sửa"; dòng "Nhỏ" ghi "Ở đâu: `workload-model.md` mục 6" nhưng C-01 sửa ở `test-data.md`, B-01 ở `workload-model.md` mục 4; `workload-model.md` mục 3 lặp nhãn "Giả định của test-design" hai lần trong một câu | Bảng "Xử lý sau review" ở trên; `workload-model.md` mục 3 | Nhỏ | Đổi chỗ hai cột, liệt kê đúng file từng mục; bỏ một nhãn lặp |
