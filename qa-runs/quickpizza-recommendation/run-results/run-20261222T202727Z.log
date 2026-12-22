@@ -1,0 +1,2 @@
+k6 run-20261222T202727Z: iterations=331 reqs=871 dropped=0 thresholds=3/5 hỏng: checks{journey:pizza} rate>0.99; http_req_duration{journey:pizza} p(95)<1000
+time="2026-12-22T20:28:05Z" level=error msg="thresholds on metrics 'checks{journey:pizza}, http_req_duration{journey:pizza}' have been crossed"

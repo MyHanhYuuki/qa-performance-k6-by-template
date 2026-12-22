@@ -1,0 +1,1 @@
+k6 run-20261222T205614Z: iterations=19796 reqs=55800 dropped=0 thresholds=5/5

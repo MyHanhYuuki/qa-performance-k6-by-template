@@ -60,6 +60,7 @@ Phiếu câu hỏi duy nhất của feature: mục "Tiếp nhận" trả lời �
 | HITL #1 | orchestrator (agent AI) | Trả lời Q6 → Q15; duyệt `nfr.csv` NFR-1 → NFR-9 (`approved` = yes), số nghiệp vụ và quy đổi ở `workload-model.md` mục 1 → 5, kế hoạch test bản 1.1 | 2026-12-23 | 2026-12-30 | |
 | HITL #2 | orchestrator (agent AI) | Duyệt `scenarios.csv` SCN-01 → SCN-10 (hình tải, VU, ca đối chứng theo hình của từng nhóm NFR), `test-data.md`, ngân sách phút máy (chính thức khoảng 66–92 phút, nháp khoảng 10 phút); trả lời Q16 | 2026-12-23 | 2026-12-30 | |
 | Pre-flight | orchestrator (agent AI) | Duyệt `pre-flight.md`: kịch bản, khung giờ, ngân sách 66–92 phút, tiêu chí dừng; `nfr.csv` đã commit ở `0031c78` trước lần chạy chính thức đầu tiên (PM-5) | 2026-12-23 | 2026-12-30 | |
+| HITL #3 | orchestrator (agent AI) | Không có bug (không NFR nào vượt ≥ 3 lần trên lần chạy hợp lệ); ba lần spike `load-not-delivered` là câu trả lời cho RQ-3 theo Q15, không loại, không đổi ngưỡng; quan sát O-07 (`triage.md` mục 3) | 2026-12-23 | 2026-12-30 | |
 
 Chủ đồ án ủy quyền các cổng HITL #0 → #3 và cổng pre-flight của đợt này cho orchestrator; mỗi cổng thêm một dòng ở bảng trên khi quyết định; PM và QA xem lại, chủ đồ án điền cột "Ngày xác nhận của chủ đồ án" sau đợt chạy.
 
@@ -72,3 +73,4 @@ Chủ đồ án ủy quyền các cổng HITL #0 → #3 và cổng pre-flight c�
 | 2026-12-23 | Thêm mục "Bước 1" Q6 → Q13 | Bước 1 |
 | 2026-12-23 | NFR tách theo loại test (NFR-1 → NFR-9), thêm Q14, Q15, trả lời Q1, Q6 → Q15 theo ủy quyền; dòng HITL #1 của bảng Cổng ủy quyền | Review test-design, review kế hoạch, review PM; HITL #1 |
 | 2026-12-23 | Thêm Q16 (mục "Sau HITL #1"), sửa Q14 về phần `early`; dòng HITL #2 của bảng Cổng ủy quyền | Review test-impl B-01, N; HITL #2 |
+| 2026-12-23 | Thêm dòng Pre-flight, HITL #3 vào bảng Cổng ủy quyền | Pre-flight, HITL #3 |

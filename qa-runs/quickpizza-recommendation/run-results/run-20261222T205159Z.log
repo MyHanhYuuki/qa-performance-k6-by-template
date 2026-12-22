@@ -1,0 +1,2 @@
+k6 run-20261222T205159Z: iterations=10049 reqs=29640 dropped=150 thresholds=4/5 hỏng: dropped_iterations{scenario:spike} count<=99
+time="2026-12-22T20:56:09Z" level=error msg="thresholds on metrics 'dropped_iterations{scenario:spike}' have been crossed"

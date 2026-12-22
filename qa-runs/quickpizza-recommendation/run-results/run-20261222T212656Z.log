@@ -1,0 +1,2 @@
+k6 run-20261222T212656Z: iterations=9970 reqs=29109 dropped=229 thresholds=3/5 hỏng: checks{journey:pizza} rate>0.99; dropped_iterations{scenario:spike} count<=99
+time="2026-12-22T21:31:08Z" level=error msg="thresholds on metrics 'checks{journey:pizza}, dropped_iterations{scenario:spike}' have been crossed"
