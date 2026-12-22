@@ -1,0 +1,7 @@
+# Test fixture, not a secret: the public demo token of QuickPizza's built-in "default" account (documented in the
+# QuickPizza README), used by tests/unit/checks-summary.test.mjs to prove k6/lib/summary.js strips tokens (PF-14).
+# git mode (commit 90e5be4) and dir mode (repository mounted at /repo, as in the README command).
+90e5be414bdbba55a7fabafb61acda6618b7d3ac:tests/unit/checks-summary.test.mjs:generic-api-key:42
+90e5be414bdbba55a7fabafb61acda6618b7d3ac:tests/unit/checks-summary.test.mjs:generic-api-key:64
+/repo/tests/unit/checks-summary.test.mjs:generic-api-key:42
+/repo/tests/unit/checks-summary.test.mjs:generic-api-key:64

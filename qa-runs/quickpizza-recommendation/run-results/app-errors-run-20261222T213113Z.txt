@@ -1,0 +1,13 @@
+# Log lỗi của qp-app, lần spike 3 (run-20261222T213113Z): 854 dòng level ERROR, đếm theo msg và err (docker logs qp-app, 2026-12-23)
+# err: 201 context canceled; 193 querying http (lời gọi nội bộ tới localhost:3333 lỗi); 26 khác
+    135 "msg":"Requesting ingredients"
+    116 "msg":"Failed to get ingredients from database"
+     32 "msg":"Requesting doughs"
+     27 "msg":"Failed to get doughs from database"
+     26 "msg":"Requesting tools"
+     26 "msg":"Failed to fetch recommendation from db"
+     26 "msg":"Failed to fetch recommendation from catalog"
+     22 "msg":"Failed to get tools from database"
+      7 "msg":"Failed to check token"
+      5 "msg":"Storing recommendation in catalog"
+      5 "msg":"Failed to save recommendation"

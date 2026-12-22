@@ -4,7 +4,7 @@
 
 - **Hệ thống được test**: QuickPizza 0.15.32 cùng PostgreSQL 18.7, chạy cục bộ bằng Docker
 - **Phạm vi**: `POST /api/pizza` chấm điểm theo 9 NFR; tải nền đọc `GET /api/pizza/{id}`, `GET /api/ingredients/{type}` không chấm điểm; smoke, 5 ca đối chứng, average-load ×3, stress, spike, soak 30 phút
-- **Kết quả**: __KETQUA__
+- **Kết quả**: ở tải mong đợi 3/3 NFR đạt (p95 109 ms trên ngưỡng 1 000 ms, 0 % lỗi); stress, soak một lần đạt ngưỡng (chưa đủ 3 lần); spike 10 lần tải mong đợi không giữ được nhịp; không có bug
 - **Công cụ**: k6 2.4.0 trong Docker, Node.js (script không gói), Docker Compose
 - **Phiên bản kit**: qa-agent-kit v0.2.0-dev+f6bfd6e (nhãn do `kickoff-copy.mjs` in khi dựng đồ án), bản trước khi đưa bài học của đồ án này về kit
 - **Cập nhật**: 2026-12-23
@@ -15,7 +15,7 @@
 
 QuickPizza không có yêu cầu hiệu năng viết sẵn, nên ngưỡng là giả định của người duyệt có trích dẫn: mốc 1 giây và 10 giây của Nielsen cho thời gian phản hồi, ngân sách lỗi 1 % theo khái niệm của Google SRE Book. Ngưỡng được chốt và commit trước lần chạy chính thức đầu tiên, không chỉnh sau khi thấy kết quả.
 
-__TOMTAT__
+Mọi NFR đều có ca đối chứng chính thức cố ý làm chậm hay làm lỗi hệ thống để chứng minh ngưỡng đỏ được trước khi dùng lần chạy xanh làm kết luận. Kết luận theo từng NFR do `npm run slo` sinh từ các lần chạy hợp lệ, không đếm tay.
 
 ## Hệ thống được test
 
@@ -34,7 +34,27 @@ Lý do không chạy tải trên bản demo công khai: tải lớn vào hệ th
 
 ## Kết quả
 
-__KETQUA_BANG__
+14 lần chạy chính thức ngày 2026-12-23 (commit `05dd267`), mỗi lần dựng lại môi trường; bảng SLO: `qa-runs/quickpizza-recommendation/slo.md`.
+
+| Câu hỏi | Loại test | Số đo | Kết luận |
+|---|---|---|---|
+| RQ-1: đạt ngưỡng ở tải mong đợi (10 gợi ý/giây)? | average-load ×3, 5 phút | p95 109,1 / 109,2 / 109,3 ms (ngưỡng 1 000 ms); lỗi 0 %; check 100 % | NFR-1 → NFR-3 **đạt** |
+| RQ-2: chịu tải căng (50/giây)? | stress, 1 lần, 8 phút | p95 115 ms (ngưỡng 10 s); lỗi 0; CPU ứng dụng 116 / 200 %, cơ sở dữ liệu 77 / 100 % | Đạt ngưỡng ở lần duy nhất; `slo.md`: chưa đủ bằng chứng (dưới 3 lần) |
+| RQ-3: chịu đột biến (đỉnh 100/giây)? | spike, 3 lần, 4 phút | Cả ba lần không giữ được nhịp: bỏ 150–229 iteration; p95 ở đỉnh 2,1–2,9 s; check 0,979–0,998; cơ sở dữ liệu chạm trần 1 CPU | **Không giữ được** đỉnh 10 lần tải mong đợi; NFR-6, NFR-7 N/A; quan sát O-07, không phải bug |
+| RQ-4: chạy lâu có suy giảm? | soak, 1 lần, 30 phút | p95 127 ms; theo phần 120 / 129 / 130 ms; RAM không tăng dần | Không thấy suy giảm dần; tăng khoảng 8 % khi bảng dữ liệu chạm trần rồi giữ |
+
+| Ca đối chứng | Lỗi có chủ đích | Kết quả |
+|---|---|---|
+| SCN-03 (average-load) | làm chậm gợi ý 1,5 s | k6 thoát 99, NFR-1 đỏ (p95 1 609 ms) |
+| SCN-04 (average-load) | làm lỗi 20 % | NFR-2 đỏ (21,6 %), NFR-3 đỏ (0,861) |
+| SCN-05 (stress), SCN-06 (spike) | làm chậm 11 s + làm lỗi 20 % | NFR-4 → NFR-7 đỏ (p95 khoảng 11,1 s; check 0,86–0,87) |
+| SCN-07 (soak) | làm chậm 1,5 s + làm lỗi 20 % | NFR-8, NFR-9 đỏ |
+
+- Không có bug: không NFR nào vượt ngưỡng ở ≥ 3 lần chạy hợp lệ. Spike là quan sát O-07: độ trễ và CPU phía máy chủ tăng cùng lúc, log ứng dụng có lỗi `context canceled` khi đọc cơ sở dữ liệu.
+- Giới hạn: ngưỡng và số nghiệp vụ là giả định có trích dẫn; k6 và hệ thống cùng máy; baseline đo khi dữ liệu dưới trần 5 000 pizza; stress, soak chỉ một lần theo ngân sách (75–130 phút máy, đã dùng khoảng 80).
+- Các quyết định ở cổng HITL #0 → #3 và pre-flight do orchestrator đưa ra theo ủy quyền của chủ đồ án, chờ PM và QA xác nhận trước 2026-12-30 (`q-and-a.md`, bảng "Cổng ủy quyền").
+
+Chi tiết: `docs/test-completion-report-20261223.md`; `qa-runs/quickpizza-recommendation/triage.md`, `slo.md`.
 
 ## Vì sao kết quả không thể xanh giả
 
@@ -150,7 +170,16 @@ flowchart LR
 
 ## Bảng kiểm chứng
 
-__KIEMCHUNG__
+| Lệnh | Lần chạy gần nhất | Kết quả | Không chứng minh |
+|---|---|---|---|
+| `npm run lint` | 2026-12-23 | 20 file, 0 lỗi | Logic đúng (chỉ cú pháp, LF) |
+| `npm test` | 2026-12-23 | 50/50 pass (máy kiểm, cấu hình, bảng SLO, chặn đích, tóm tắt không lộ token) | Hành vi của k6 thật hay của QuickPizza |
+| `npm run check:k6` | 2026-12-23 | 0 lỗi, 0 cảnh báo | Ngưỡng đúng nghiệp vụ (chỉ khớp `nfr.csv` đã duyệt) |
+| `npm run check:docs` | 2026-12-23 | 0 lỗi, 1 cảnh báo về câu chữ trong một biên bản review | Nội dung tài liệu đúng |
+| `npm run slo` rồi `git status` | 2026-12-23 | `slo.md` dựng lại trùng bản commit | Lần chạy được chạy đúng cách (chỉ tính lại từ file kết quả) |
+| `npm run k6 -- … --official` (14 lần) | 2026-12-23 | 5 ca đối chứng `control-red-on-target`; 3 baseline, stress, soak `thresholds-ok`; 3 spike `load-not-delivered` | Hiệu năng trên phần cứng, cấu hình khác hay với dữ liệu thật |
+| Gitleaks (`git` và `dir`) | 2026-12-23 | Không phát hiện bí mật (2 dòng dữ liệu test của code mẫu ghi ở `.gitleaksignore` kèm lý do) | Bí mật ngoài mẫu luật của Gitleaks |
+| CI `checks.yml` | Chưa chạy trên GitHub (repo chưa đẩy) | Cùng các lệnh trên, chạy cục bộ đạt | Môi trường Linux của runner |
 
 ## Thử nhanh bằng Docker
 

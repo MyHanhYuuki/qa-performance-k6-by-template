@@ -44,7 +44,7 @@ Chạy 2026-12-23 (giờ máy UTC 20:23 → 21:35 ngày 2026-12-22), commit `05d
 | run-20261222T212656Z | SCN-09 spike, lần 2 | 99 | `load-not-delivered` | 9 730 / 9 960, 229 | 2 836 | 0,979 | 150 / 106 / 194 | 1 049,6 | không giữ được nhịp; check dưới 0,99 |
 | run-20261222T213113Z | SCN-09 spike, lần 3 | 99 | `load-not-delivered` | 9 741 / 9 960, 218 | 2 609 | 0,987 | 159 / 105 / 67 | 891,4 | không giữ được nhịp; check dưới 0,99 |
 
-- Tải của máy: trước và sau mỗi lần, `node scripts/host-snapshot.mjs` thấy hai container ngoài đồ án (`pst-cron-1`, `portainer`) ở 0,00–0,04 % CPU; không ảnh hưởng số đo.
+- Tải của máy: trước và sau mỗi lần, `node scripts/host-snapshot.mjs` (bản ghi ở `run-results/host-snapshots.txt`) thấy hai container ngoài đồ án (`pst-cron-1`, `portainer`) ở 0,00–0,04 % CPU; không ảnh hưởng số đo.
 - Máy tạo tải không bão hoà: CPU `qp-k6` tối đa 80 % ở stress (trên 18 CPU, không giới hạn); các đỉnh 140–209 % ở spike rơi vào giây đầu (khởi tạo VU) hay giây chạy cấp thêm VU; RAM `qp-k6` tối đa 252 MiB ở 337 VU.
 - Phút máy đã dùng: lần chính thức khoảng 73 phút (gồm hai lần spike lặp), lần nháp khoảng 7 phút; tổng khoảng 80 phút, trong ngân sách 75–130 phút.
 
@@ -61,16 +61,17 @@ Chạy 2026-12-23 (giờ máy UTC 20:23 → 21:35 ngày 2026-12-22), commit `05d
 
 - Spike đỉnh 100 iteration/s, ba lần: cả ba `load-not-delivered` (bỏ 150, 229, 218 iteration, quá ngưỡng an toàn 99 = 1 % kế hoạch), nên NFR-6, NFR-7 không có lần chấm hợp lệ (`slo.md` N/A, Q15).
 - Hai phía cùng chỉ hệ thống chậm đi ở phần đỉnh:
-  - phía k6: p95 phần giữa (đỉnh) 2 067 / 2 949 / 2 710 ms so với phần đầu 118 ms; phần cuối (nền sau đỉnh) 401 / 1 532 / 1 174 ms; VU tăng từ 120 cấp trước tới 267 / 337 / 329 (dưới `maxVUs` 1 020);
-  - phía máy chủ: trung bình `/api/pizza` 623 / 1 050 / 891 ms (gấp 10–16 lần baseline); 3 019 / 4 538 / 4 034 request trên 1 s (trên khoảng 9 700 mỗi lần); CPU cơ sở dữ liệu chạm trần 1 CPU (104–106 %) suốt phần đỏ, ứng dụng 150–159 % / 200 %.
-- Lỗi: check gợi ý 0,998 / 0,979 / 0,987; log ứng dụng của lần 3 có 854 dòng `ERROR`, chủ yếu `context canceled` khi đọc cơ sở dữ liệu và lời gọi nội bộ (`Failed to get ingredients from database`, `Failed to fetch recommendation from db`).
-- Giả thuyết điểm nghẽn (bảng tra ở `docs/qa-kit/tooling-performance-k6.md` mục 6): cơ sở dữ liệu thiếu CPU khi nhịp ghi gấp đôi stress và bảng `pizzas` vừa chạm trần (giây 120, Q16, câu xoá chạy sau mỗi lần ghi); có bằng chứng hai phía (độ trễ k6 và phía máy chủ tăng cùng lúc, CPU `qp-db` ở trần, CPU `qp-k6` thấp ở phần đỉnh). Chưa kiểm bằng nâng giới hạn CPU của cơ sở dữ liệu (ngoài phạm vi đợt này).
+  - phía k6: p95 phần giữa (đỉnh) 2 067 / 2 949 / 2 710 ms so với phần đầu 118–126 ms; phần cuối (nền sau đỉnh) 401 / 1 532 / 1 174 ms; VU tăng từ 120 cấp trước tới 267 / 337 / 329 (dưới `maxVUs` 1 020);
+  - phía máy chủ: trung bình `/api/pizza` 623 / 1 050 / 891 ms (gấp khoảng 10–17 lần baseline); 3 019 / 4 538 / 4 034 request trên 1 s (trên khoảng 9 700 mỗi lần); CPU cơ sở dữ liệu gần trần 1 CPU (99–106 %) từ khoảng giây 110 tới hết phần đỉnh, ứng dụng 150–159 % / 200 %.
+- Thời điểm bỏ iteration: số iteration theo phần là 1 039 / khoảng 7 650–7 730 / 1 040 ở cả ba lần; phần đầu và phần cuối đủ kế hoạch, nên mọi iteration bị bỏ rơi vào phần đỉnh (PF-09), lúc k6 phải cấp thêm VU giữa chừng (từ 120 lên 267–337).
+- Lỗi: check gợi ý 0,998 / 0,979 / 0,987; `http_req_failed` của mọi request 0,12 / 1,29 / 0,79 % (`run-<UTC>.json`); log ứng dụng của lần 3 có 854 dòng `ERROR`, gồm 201 `context canceled` khi đọc cơ sở dữ liệu và 193 lời gọi nội bộ lỗi (`run-results/app-errors-run-20261222T213113Z.txt`).
+- Giả thuyết điểm nghẽn (bảng tra ở `docs/qa-kit/tooling-performance-k6.md` mục 6): (1) cơ sở dữ liệu thiếu CPU khi nhịp ghi gấp đôi stress và bảng `pizzas` vừa chạm trần (giây 120, Q16, câu xoá chạy sau mỗi lần ghi); có bằng chứng hai phía (độ trễ k6 và phía máy chủ tăng cùng lúc, CPU `qp-db` ở trần, CPU `qp-k6` thấp ở phần đỉnh). (2) cấp VU giữa chừng góp phần vào số iteration bị bỏ: số bị bỏ (150 / 229 / 218) gần bằng số VU k6 phải khởi tạo thêm (147 / 217 / 209); máy tạo tải không bão hoà (CPU `qp-k6` ≤ 67 % ở phần đỉnh) nhưng thời gian khởi tạo VU không đo được từ tóm tắt. Hai giả thuyết chưa tách được; kiểm bằng nâng CPU cơ sở dữ liệu và cấp trước khoảng 400 VU ở đợt sau (báo cáo mục 9).
 - Hồi phục: sau đỉnh, CPU ứng dụng về 22–26 % trong khoảng 20 giây; p95 phần cuối vẫn cao hơn phần đầu vì gồm hàng đợi còn lại lúc hạ nhịp.
 
 ### 2.4 Chạy lâu (RQ-4)
 
 - Soak 30 phút ở 10 iteration/s, một lần: p95 127 ms, không lỗi; p95 theo phần 120 / 129 / 130 ms (đầu / giữa / cuối). Bảng chạm trần ở khoảng giây 500 (trong phần đầu): p95 tăng khoảng 8 % rồi giữ, không tăng tiếp giữa phần giữa và cuối.
-- Phía máy chủ: trung bình `/api/pizza` 78,9 ms so 63,1 ms của baseline (dưới trần); CPU trung vị theo 5 phút: ứng dụng 20 → 26 %, cơ sở dữ liệu 11,6 → 16 %; RAM ứng dụng 14–15 MiB, cơ sở dữ liệu 57 → 71 MiB rồi 66 MiB, không tăng dần. Không thấy suy giảm dần trong 30 phút.
+- Phía máy chủ: trung bình `/api/pizza` 78,9 ms so 63,1 ms của baseline (dưới trần); CPU trung vị theo 5 phút: ứng dụng 20 → 26 %, cơ sở dữ liệu 11,6 → 16 %; RAM ứng dụng tối đa 14–15 MiB mỗi đoạn 5 phút, cơ sở dữ liệu 57 → 71 MiB rồi 66 MiB, không tăng dần. Không thấy suy giảm dần trong 30 phút.
 
 ## 3. Ứng viên bug và quyết định HITL #3
 
@@ -84,5 +85,5 @@ Chạy 2026-12-23 (giờ máy UTC 20:23 → 21:35 ngày 2026-12-22), commit `05d
 
 - **Ngày, người quyết**: 2026-12-23, orchestrator theo ủy quyền (bảng Cổng ủy quyền của `q-and-a.md`)
 - **Bug**: không có bug report; `defects.md` ghi "không có".
-- **Spike**: kết cục `load-not-delivered` ở ba lần là câu trả lời cho RQ-3 theo Q15 ("không giữ được nhịp 100 iteration/s; cơ sở dữ liệu chạm trần CPU, p95 gợi ý khoảng 2–3 s, lỗi tới 2 %"); không loại lần nào bằng `--exclude` (không phải lỗi môi trường hay testware), không đổi ngưỡng, không đổi cấu hình VU sau khi thấy kết quả (PF-08).
+- **Spike**: kết cục `load-not-delivered` ở ba lần là câu trả lời cho RQ-3 theo Q15 ("không giữ được nhịp 100 iteration/s; cơ sở dữ liệu chạm trần CPU, p95 gợi ý khoảng 2–3 s, lỗi tới 2 %"); không loại lần nào bằng `--exclude` (không có bằng chứng tách được lỗi môi trường hay testware; cấu hình VU có thể góp phần, giả thuyết (2) ở mục 2.3), không đổi ngưỡng, không đổi cấu hình VU sau khi thấy kết quả (PF-08).
 - **Quan sát O-07** (spec-gap không cần câu hỏi mới): khi nhịp vượt năng lực, ứng dụng trả lỗi do `context canceled` thay vì chỉ chậm; đưa vào "Cải tiến trong tương lai" (đo spike với cơ sở dữ liệu 2 CPU, cấp trước đủ VU).
