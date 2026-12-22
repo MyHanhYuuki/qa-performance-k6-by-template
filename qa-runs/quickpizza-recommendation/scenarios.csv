@@ -1,0 +1,11 @@
+id,shape,executor,rate,duration,vus,nfr_ids,notes
+SCN-01,smoke,constant-vus,,30s,1,NFR-3,smoke trước mọi lần chạy khác; 1 VU nghỉ 1 giây; không chấm NFR trong slo.md
+SCN-02,load,constant-arrival-rate,10,5m,12/60,NFR-1;NFR-2;NFR-3,average-load ở tải mong đợi; baseline 3 lần (RQ-1)
+SCN-03,load,constant-arrival-rate,10,30s,20/40,NFR-1;NFR-2;NFR-3,ca đối chứng: QUICKPIZZA_DELAY_RECOMMENDATIONS_API_PIZZA_POST=1500ms làm hỏng NFR-1
+SCN-04,load,constant-arrival-rate,10,30s,12/60,NFR-1;NFR-2;NFR-3,ca đối chứng: QUICKPIZZA_FAIL_RATE_RECOMMENDATIONS_API_PIZZA_POST=20 làm hỏng NFR-2 và NFR-3
+SCN-05,stress,ramping-arrival-rate,5,30s,60/120,NFR-4;NFR-5,ca đối chứng hình stress: QUICKPIZZA_DELAY_RECOMMENDATIONS_API_PIZZA_POST=11s QUICKPIZZA_FAIL_RATE_RECOMMENDATIONS_API_PIZZA_POST=20 làm hỏng NFR-4 và NFR-5
+SCN-06,spike,ramping-arrival-rate,10,30s,120/150,NFR-6;NFR-7,ca đối chứng hình spike: QUICKPIZZA_DELAY_RECOMMENDATIONS_API_PIZZA_POST=11s QUICKPIZZA_FAIL_RATE_RECOMMENDATIONS_API_PIZZA_POST=20 làm hỏng NFR-6 và NFR-7
+SCN-07,soak,constant-arrival-rate,10,30s,20/40,NFR-8;NFR-9,ca đối chứng hình soak: QUICKPIZZA_DELAY_RECOMMENDATIONS_API_PIZZA_POST=1500ms QUICKPIZZA_FAIL_RATE_RECOMMENDATIONS_API_PIZZA_POST=20 làm hỏng NFR-8 và NFR-9
+SCN-08,stress,ramping-arrival-rate,50,8m,60/510,NFR-4;NFR-5,"stress 5 lần tải mong đợi: tăng 96 s, giữ 288 s, giảm 96 s (RQ-2); một lần (Q5 ý i)"
+SCN-09,spike,ramping-arrival-rate,100,4m,120/1020,NFR-6;NFR-7,spike đỉnh 10 lần trên nền tải mong đợi 10 iteration/giây (RQ-3); một lần (Q5 ý i)
+SCN-10,soak,constant-arrival-rate,10,30m,12/60,NFR-8;NFR-9,soak 30 phút ở tải mong đợi (RQ-4); p95 theo tag phase (Q12); một lần

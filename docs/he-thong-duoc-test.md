@@ -55,7 +55,7 @@ curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:3333/ready
 - Giới hạn: ứng dụng 2 CPU, 512 MiB; cơ sở dữ liệu 1 CPU, 512 MiB; k6 không giới hạn.
 - Dữ liệu gốc lúc dựng: `pizzas` 3, `users` 103 (đếm bằng `docker exec qp-db psql`); máy chủ tự xoá giữ tối đa 5 000 pizza.
 
-## Quan sát ở bước 0 (request đơn lẻ, 14 trên ngân sách 50)
+## Quan sát khi dựng dự án (request đơn lẻ, 14 trên ngân sách 50)
 
 | Mã | Quan sát | Ảnh hưởng tới test |
 |---|---|---|

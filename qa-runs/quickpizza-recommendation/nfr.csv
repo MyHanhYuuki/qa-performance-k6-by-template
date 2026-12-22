@@ -1,0 +1,10 @@
+id,journey,metric,stat,threshold,unit,load_type,source,approved
+NFR-1,pizza,http_req_duration,p(95),<1000,ms,load,"giả định của người duyệt, Q7: mốc 1,0 giây của Nielsen (giữ mạch suy nghĩ người dùng)",yes
+NFR-2,pizza,http_req_failed,rate,<1,%,load,"giả định của người duyệt, Q9: 1 % do người duyệt chọn; khái niệm ngân sách lỗi theo Google SRE Book ch. 3, 4",yes
+NFR-3,pizza,checks,rate,>99,%,load;smoke,"giả định của người duyệt, Q9: như NFR-2, cho check nội dung phản hồi",yes
+NFR-4,pizza,http_req_duration,p(95),<10,s,stress,"giả định của người duyệt, Q8: mốc 10 giây của Nielsen (giới hạn giữ chú ý)",yes
+NFR-5,pizza,checks,rate,>99,%,stress,"giả định của người duyệt, Q9",yes
+NFR-6,pizza,http_req_duration,p(95),<10,s,spike,"giả định của người duyệt, Q8: mốc 10 giây của Nielsen",yes
+NFR-7,pizza,checks,rate,>99,%,spike,"giả định của người duyệt, Q9",yes
+NFR-8,pizza,http_req_duration,p(95),<1000,ms,soak,"giả định của người duyệt, Q7: mốc 1,0 giây của Nielsen",yes
+NFR-9,pizza,checks,rate,>99,%,soak,"giả định của người duyệt, Q9",yes

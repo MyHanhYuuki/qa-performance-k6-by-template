@@ -3,7 +3,7 @@
 Nhật ký dùng AI của đồ án: AI đã làm gì, sai ở đâu, người kiểm soát thế nào.
 
 - **Công cụ**: Claude Code (orchestrator và agent theo bước trong một phiên; qa-reviewer, project-manager chạy là agent con độc lập); k6, QuickPizza, PostgreSQL trong Docker; không dùng MCP
-- **Số mục**: 2 (#1 → #2)
+- **Số mục**: 3 (#1 → #3)
 - **Cách ghi**: mỗi mục một dòng ở "Tổng hợp"; mục quan trọng có thêm phần "Chi tiết"
 
 ## Tổng hợp
@@ -11,6 +11,7 @@ Nhật ký dùng AI của đồ án: AI đã làm gì, sai ở đâu, người k
 |---|---|---|---|---|---|
 | 1 | 2026-12-23 | Mở đồ án từ qa-agent-kit `v0.2.0-dev+f6bfd6e`, topic performance-k6 | Tiếp nhận `[0a]`, copy kit bằng `kickoff-copy.mjs`, điền phiếu setup-env, dựng bước 0: lint, 50 test đơn vị, `check:k6`, `check:docs`, máy kiểm đích (host lạ, cổng khác bị chặn), smoke nháp thoát 0, kiểm âm làm chậm canary 2 s: k6 thoát 99, kết cục `canary-abort`, script thoát 1 | Review intake (agent con độc lập) có 2 phát hiện Lớn: tài liệu trỏ về kit riêng tư; đề xuất kết luận stress, spike, soak từ một lần chạy lệch PF-04. Đã sửa, lượt 2 đóng | Chủ đồ án ủy quyền HITL #0 → #3 và pre-flight cho orchestrator; PM + QA xác nhận sau đợt (bảng Cổng ủy quyền) |
 | 2 | 2026-12-23 | Khám phá bằng request đơn lẻ ở bước 0 | 14 request trên ngân sách 50: sẵn sàng, đăng ký, đăng nhập, dạng header, `/metrics` | Lần đầu ghi số request bằng biến đếm trong shell con nên in sai "1"; đếm lại theo danh sách lệnh là 14. `GET /api/quotes` lúc khám phá chậm 2 s vì container còn biến làm chậm của lần kiểm âm (lần nháp dùng lại môi trường) | Mọi lần chạy chính thức dựng lại môi trường (`--official`), nên biến của lần nháp không sót sang |
+| 3 | 2026-12-23 | Bước 1: số nghiệp vụ, NFR, mô hình tải, kế hoạch test | Đề xuất 180 000 lượt/ngày, 20 % giờ cao điểm, ngưỡng 1 s / 10 s theo mốc Nielsen, tỉ lệ lỗi 1 %, hệ số stress 5, spike 10; tính VU theo định luật Little | Bản đầu gộp mọi loại test vào một NFR nên `build-slo` trộn stress, spike, soak vào kết luận ở tải mong đợi (PM-1, Nghiêm trọng); `maxVUs` không đo được tới ngưỡng 10 s; baseline từ cơ sở dữ liệu gần rỗng chưa được hỏi; priority gắn 1:1 với severity (C-16) | Ba agent con độc lập (qa-reviewer bước 1, qa-reviewer kế hoạch, project-manager) phát hiện; NFR tách theo loại test, Q14, Q15 thêm; ngưỡng chốt trước lần chạy, commit trước lần chạy chính thức; PM + QA xác nhận sau đợt |
 
 ## Chi tiết
 
@@ -20,6 +21,13 @@ Nhật ký dùng AI của đồ án: AI đã làm gì, sai ở đâu, người k
 - **Xử lý**: nguồn trỏ `docs/qa-kit/…` của đồ án hay nêu thẳng lý do.
 - **Bài học**: đồ án tự chứa đủ (CK-KICKOFF-10) áp cả cho nguồn trích ở bước `[0a]`, trước khi copy kit.
 - **Phạm vi**: chung
+
+### #3: Một NFR cho mọi loại test trộn kết luận
+- **Chuyện xảy ra**: bản đầu của `nfr.csv` cho NFR-2 → NFR-4 `load_type` gồm nhiều hình; `build-slo` gộp mọi lần chạy hợp lệ theo NFR, nên một lần stress hỏng làm kết luận ở tải mong đợi thành "chưa kết luận", trái PF-04 (≥ 3 lần cùng kịch bản).
+- **Phát hiện**: project-manager (PM-20261223-1) và qa-reviewer kế hoạch (A-02), đọc `build-slo.mjs`.
+- **Xử lý**: mỗi loại test một nhóm dòng NFR (NFR-1 → NFR-9); ca đối chứng theo hình của từng nhóm.
+- **Bài học**: khi kết luận theo NFR, `load_type` của mỗi dòng nên chỉ một hình tải chấm điểm; khung `nfr.csv` của kit cho ví dụ nhiều hình (`load;soak`) dễ dẫn tới gộp.
+- **Phạm vi**: riêng topic
 
 ## Ghi chú
 - Mục đích: AI được dùng có kiểm soát. Mọi kết quả AI đều được kiểm chứng trước khi chấp nhận.

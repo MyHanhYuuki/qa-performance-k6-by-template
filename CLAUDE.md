@@ -23,7 +23,8 @@ Hai file nói khác nhau: theo thứ tự hiệu lực ở `docs/qa-kit/rules-co
 - Agent: `.claude/agents/`; lệnh: `.claude/commands/qa-orchestrator.md`
 - Hệ thống được test: `docker-compose.yml`, `qa-targets.json`, `docs/he-thong-duoc-test.md`; kế hoạch test: `docs/ke-hoach-kiem-thu.md`; nhật ký AI: `docs/ai-log.md`
 - Hành trình k6: `k6/journeys/pizza.js`; thư viện: `k6/lib/`; dữ liệu: `k6/data/`; script: `scripts/`; test đơn vị: `tests/unit/`
-- Kết quả feature: `qa-runs/<feature>/` (`nfr.csv`, `scenarios.csv`, `workload-model.md`, `pre-flight.md`, `triage.md`, `slo.md`, `run-results/`, `reviews/`)
+- Kết quả feature: `qa-runs/<feature>/` (`intake.md`, `q-and-a.md`, `requirement/`, `spec-review.md`, `nfr.csv`, `workload-model.md`, `scenarios.csv`, `test-data.md`, `pre-flight.md`, `triage.md`, `defects.md`, `slo.md`, `run-results/`, `reviews/`, `session-notes.md` khi chuyển phiên)
+- Review cấp repo: `reviews/` (kế hoạch, hoàn tất), `reviews/pm/` (project-manager)
 
 ## Lệnh
 - Docker: đặt `DOCKER_CONTEXT=default`; lệnh Docker gõ tay trong Git Bash thêm `MSYS_NO_PATHCONV=1`.
