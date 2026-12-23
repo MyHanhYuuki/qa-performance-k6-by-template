@@ -3,7 +3,7 @@
 Nhật ký dùng AI của đồ án: AI đã làm gì, sai ở đâu, người kiểm soát thế nào.
 
 - **Công cụ**: Claude Code (orchestrator và agent theo bước trong một phiên; qa-reviewer, project-manager chạy là agent con độc lập); k6, QuickPizza, PostgreSQL trong Docker; không dùng MCP
-- **Số mục**: 6 (#1 → #6)
+- **Số mục**: 7 (#1 → #7)
 - **Cách ghi**: mỗi mục một dòng ở "Tổng hợp"; mục quan trọng có thêm phần "Chi tiết"
 
 ## Tổng hợp
@@ -15,6 +15,7 @@ Nhật ký dùng AI của đồ án: AI đã làm gì, sai ở đâu, người k
 | 4 | 2026-12-23 | Bước 3, 4: script, lần nháp, 14 lần chạy chính thức, phân loại | Thêm tag `phase` và `scripts/host-snapshot.mjs`; 6 lần nháp (5 ca đối chứng đỏ đúng); chạy chính thức theo thứ tự smoke → đối chứng → baseline ×3 → stress → spike → soak; lặp spike 2 lần; phân tích hai phía cho spike | Spike ra `load-not-delivered` ở cả 3 lần nên NFR-6, NFR-7 không chấm được; không tăng `preAllocatedVUs` rồi chạy lại cho "hợp lệ" (đổi kịch bản sau khi thấy kết quả, PF-08); số request trên 1 s ở bản nháp triage ghi sai, sửa theo histogram trước commit | Quyết định HITL #3 theo Q15 (đã duyệt trước khi chạy); review executor, defects (agent con độc lập) |
 | 5 | 2026-12-23 | Đóng đồ án: báo cáo, README, quét bí mật | Viết báo cáo hoàn tất, README, chạy CI cục bộ, Gitleaks chế độ `git` và `dir` bằng ảnh ghim digest | Gitleaks lần đầu báo 2 dòng `generic-api-key` ở test đơn vị của code mẫu (token demo công khai `default` của QuickPizza dùng làm dữ liệu test); ghi `.gitleaksignore` theo dấu vân tay kèm lý do, quét lại `git` và `dir`: không còn phát hiện | Review cuối, review hoàn tất, PM cuối đợt (agent con độc lập) |
 | 6 | 2026-12-23 | Review cuối, review báo cáo hoàn tất, review PM đóng đợt | qa-reviewer, project-manager (agent con độc lập) đọc lại 14 file kết quả bằng script riêng, đối chiếu báo cáo, README | Báo cáo và README viết spike thành "hệ thống không giữ được nhịp" trong khi `triage.md` ghi hai nguyên nhân chưa tách được; báo cáo trỏ mục "Cần người duyệt quyết" không có; lệch số nhỏ (số dòng cổng, p95 canary) | Sửa câu chữ, thêm mục quyết định cho chủ đồ án; không đổi ngưỡng, `nfr.csv` hay kết quả; chủ đồ án xác nhận cổng trước 2026-12-30 |
+| 7 | 2026-12-23 | Xác nhận cổng, quyết ngoại lệ Q15, Q17, duyệt báo cáo | project-manager và qa-reviewer (agent con, chủ đồ án giao) xem lại 5 cổng, đối chiếu `git log` của `nfr.csv`, `scenarios.csv`, số đo spike; áp đường ba lựa chọn cho NFR stress / spike chỉ có kết cục không chấm (kit bản sau f6bfd6e) ở mức tài liệu | Ghi "không đạt" cho NFR-6, NFR-7 là kết luận vượt bằng chứng (nguyên nhân bỏ iteration chưa tách được); đổi thành quan sát buộc sửa `nfr.csv`, `scenarios.csv` sau lần chạy chính thức và che khả năng NFR-7 hỏng (check ở đỉnh 0,979, 0,987) | Chọn chạy lại sau khi sửa cấu hình VU (Q17), hoãn sang báo cáo mục 9; không chạy tải mới, không sửa testware; quyết định do agent đưa ra theo giao việc của chủ đồ án, ghi rõ ở `q-and-a.md` |
 
 ## Chi tiết
 
@@ -37,6 +38,13 @@ Nhật ký dùng AI của đồ án: AI đã làm gì, sai ở đâu, người k
 - **Phát hiện**: dòng tóm tắt của `run-k6.mjs`; `slo.md`.
 - **Xử lý**: theo Q15 đã duyệt trước khi chạy, kết cục này là câu trả lời cho RQ-3; không tăng VU cấp trước, không loại lần chạy, không đổi ngưỡng; đưa đo lại với cấu hình mới vào "Cải tiến trong tương lai".
 - **Bài học**: quyết định trước cách đọc kết cục không chấm (`canary-abort`, `load-not-delivered`) giúp không chỉnh kịch bản sau khi thấy kết quả.
+- **Phạm vi**: riêng topic
+
+### #7: Quyết định thay chủ đồ án cho NFR spike N/A
+- **Chuyện xảy ra**: NFR-6, NFR-7 đã duyệt nhưng ba lần spike đều `load-not-delivered`, nên ở lại N/A; kit bản sau f6bfd6e cho ba đường (đổi thành quan sát, chạy lại sau khi sửa cấu hình VU, ghi "không đạt").
+- **Phát hiện**: review cuối B1, review PM đóng đợt; kit thêm đường HITL #3 sau đồ án.
+- **Xử lý**: chọn chạy lại (Q17), hoãn; `build-slo` của đồ án không có lệnh ghi quyết định "không đạt", không chép code kit vì không dùng tới.
+- **Bài học**: khi kết cục không chấm do cấu hình VU của testware, đường đúng là sửa testware rồi chạy lại, không đổi oracle hay kết luận thay cho số đo.
 - **Phạm vi**: riêng topic
 
 ## Ghi chú

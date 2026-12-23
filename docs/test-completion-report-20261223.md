@@ -2,7 +2,7 @@
 
 Báo cáo kiểm thử hiệu năng phía máy chủ một feature, luồng gợi ý pizza `POST /api/pizza` của QuickPizza 0.15.32 chạy cục bộ, đợt 2026-12-23.
 
-- **Prepared by (Người lập)**: orchestrator (AI) · 2026-12-23 · **Reviewed by (Người soát)**: qa-reviewer (AI, agent con độc lập), `reviews/review-completion-20261223.md` · **Approved by (Người duyệt)**: chủ đồ án, chưa duyệt (hạn 2026-12-30)
+- **Prepared by (Người lập)**: orchestrator (AI) · 2026-12-23 · **Reviewed by (Người soát)**: qa-reviewer (AI, agent con độc lập), `reviews/review-completion-20261223.md` · **Approved by (Người duyệt)**: project-manager và qa-reviewer thay chủ đồ án (chủ đồ án giao), duyệt 2026-12-23
 - **Scope (Phạm vi)**: QuickPizza 0.15.32 + PostgreSQL 18.7, 1 feature (`quickpizza-recommendation`), 9 NFR, 10 kịch bản tải
 - **Results (Kết quả)**: 9 NFR · đạt 3 · không đạt 0 · chưa kết luận 0 · chưa đủ bằng chứng 4 · N/A 2; 14 lần chạy chính thức (10 tính vào kết luận; 4 không tính: smoke, 3 spike `load-not-delivered`)
 - **Defects (Bug)**: 0 report; 1 quan sát (O-07, spike)
@@ -15,7 +15,7 @@ Báo cáo kiểm thử hiệu năng phía máy chủ một feature, luồng gợ
 - **Đột biến (RQ-3)**: k6 **không đưa đủ** nhịp đỉnh 100 gợi ý mỗi giây ở cả ba lần (bỏ 1,5–2,3 % iteration, kết cục `load-not-delivered`). Ở đỉnh hệ thống chậm rõ: p95 2,1–2,9 s, check 0,979–0,998, cơ sở dữ liệu chạm trần 1 CPU, máy chủ trả lỗi `context canceled`. Số iteration bị bỏ gần bằng số VU k6 phải khởi tạo giữa chừng, nên phần do hệ thống và phần do cấu hình cấp VU **chưa tách được** (`triage.md` mục 2.3; mục 9). Không NFR nào chấm được (N/A), không phải bug theo luật ≥ 3 lần trên lần chạy hợp lệ; ghi quan sát O-07.
 - **Chạy lâu (RQ-4)**: 30 phút ở tải mong đợi, một lần: p95 127 ms; p95 theo phần 120 / 129 / 130 ms, tăng khoảng 8 % khi bảng dữ liệu chạm trần 5 000 pizza rồi giữ; RAM không tăng dần. Không thấy suy giảm dần.
 - **Giới hạn của kết luận**: ngưỡng là giả định có trích dẫn, không phải SLO của sản phẩm; k6 và hệ thống chạy cùng máy; baseline đo dưới trần dữ liệu; stress, soak chỉ một lần (mục 6).
-- **Tiêu chí kết thúc nhóm 1**: chưa đạt đủ: 6 NFR (NFR-4 → NFR-9) không có kết luận đạt / không đạt (lệch đã duyệt ở Q15); các cổng ủy quyền chưa có ngày xác nhận (hạn 2026-12-30).
+- **Tiêu chí kết thúc nhóm 1**: đóng có ngoại lệ: 6 NFR (NFR-4 → NFR-9) không có kết luận đạt / không đạt, ngoại lệ Q15 được chấp nhận ngày 2026-12-23; NFR-6, NFR-7 đi đường chạy lại sau khi sửa cấu hình VU (Q17), hoãn sang mục 9; 5/5 cổng ủy quyền đã có ngày xác nhận.
 
 ## Bảng tương đương môi trường
 
@@ -98,19 +98,19 @@ Kết quả theo NFR (`slo.md`; giá trị là số đo của biểu thức ngư
 | NFR tách theo loại test sau review (bản đầu gộp, `build-slo` trộn kết luận) | 9 NFR thay 4; thêm 3 ca đối chứng | Sửa trước HITL #1 (`docs/ai-log.md` #3) |
 | Stress, soak chạy một lần theo ngân sách | NFR-4, NFR-5, NFR-8, NFR-9 "chưa đủ bằng chứng" | Đã duyệt ở Q15; mục 9 |
 | Spike lặp tới 3 lần dù không có NFR vượt trên lần hợp lệ | Thêm 9 phút máy | Kiểm tính lặp lại của O-07; trong ngân sách |
-| Spike: k6 không đưa đủ nhịp | NFR-6, NFR-7 N/A | Câu trả lời cho RQ-3 (Q15); không đổi cấu hình VU sau khi thấy kết quả |
-| Exit criteria (kế hoạch mục 7) | Nhóm 1: chưa đạt đủ (6 NFR không kết luận; cổng chưa xác nhận); nhóm 2: không áp dụng (hệ thống mẫu) | Chủ đồ án quyết ở mục "Cần người duyệt quyết" (sau mục 9) |
+| Spike: k6 không đưa đủ nhịp | NFR-6, NFR-7 N/A | Câu trả lời cho RQ-3 (Q15); không đổi cấu hình VU sau khi thấy kết quả; chạy lại sau khi sửa cấu hình VU theo Q17 (mục 9) |
+| Exit criteria (kế hoạch mục 7) | Nhóm 1: đóng có ngoại lệ (6 NFR không kết luận, ngoại lệ chấp nhận); nhóm 2: không áp dụng (hệ thống mẫu) | Đã quyết ở mục "Cần người duyệt quyết" (sau mục 9): Q15, Q17 |
 
 **Exit criteria in detail (Đánh giá tiêu chí kết thúc)**
 | Tiêu chí | Mục tiêu | Thực tế | Đạt |
 |---|---|---|---|
 | Mỗi NFR đã duyệt có ca đối chứng chính thức đỏ đúng threshold | 9/9 | 9/9 | Đạt |
-| Mỗi NFR đã duyệt có kết luận đạt / không đạt | 9/9 | 3/9 (6 theo ngoại lệ Q15 ở kế hoạch mục 7) | Không (ngoại lệ do orchestrator duyệt theo ủy quyền, chờ chủ đồ án chấp nhận) |
+| Mỗi NFR đã duyệt có kết luận đạt / không đạt | 9/9 | 3/9 (6 theo ngoại lệ Q15 ở kế hoạch mục 7) | Không, ngoại lệ chấp nhận 2026-12-23 (NFR-6, NFR-7 chờ lần chạy lại theo Q17) |
 | Kịch bản chạy đủ số lần kế hoạch | 10/10 | 10/10 (spike thêm 2) | Đạt |
 | Review mọi bước | 9 bước | đủ (`reviews/`) | Đạt |
 | Kết quả không chứa token | 0 | 0 (`check:docs`; Gitleaks `git` và `dir`: không bí mật sau khi ghi `.gitleaksignore` cho 2 dòng dữ liệu test; quét chuỗi của review cuối trên mọi commit: sạch) | Đạt |
 | Môi trường dọn | container, volume, mạng của đồ án | đã xoá, giữ ảnh | Đạt |
-| Bảng "Cổng ủy quyền" có ngày xác nhận | 5 dòng | 0 (hạn 2026-12-30) | Chưa |
+| Bảng "Cổng ủy quyền" có ngày xác nhận | 5 dòng | 5 (2026-12-23, PM + QA xác nhận thay chủ đồ án) | Đạt |
 
 **Rủi ro còn lại**
 - Ngưỡng là giả định có trích dẫn (Nielsen, khái niệm ngân sách lỗi), không phải SLO đã ký; mốc 1 s là thời gian người dùng cảm nhận đầu cuối, áp cho API là nghiêng về phía nới.
@@ -118,7 +118,7 @@ Kết quả theo NFR (`slo.md`; giá trị là số đo của biểu thức ngư
 - Baseline đo dưới trần dữ liệu (Q14); stress, spike chạm trần giữa lần chạy (Q16).
 - Kết quả gắn với cấu hình CPU của container: cơ sở dữ liệu 1 CPU là điểm nghẽn ở spike; con số không chuyển sang cấu hình khác.
 - Quét bí mật: Gitleaks (ảnh ghim digest `sha256:c00b6bd0…bbb7f`, chế độ che giá trị) ở chế độ `git` và `dir` lần đầu báo 2 dòng `generic-api-key` trong `tests/unit/checks-summary.test.mjs`: đó là token demo công khai của tài khoản `default` của QuickPizza, dữ liệu test để chứng minh `summary.js` xoá token; ghi vào `.gitleaksignore` kèm lý do, quét lại không còn phát hiện (`docs/ai-log.md` #5).
-- Quyết định HITL #0 → #3 và pre-flight do orchestrator đưa ra theo ủy quyền; chờ PM + QA xác nhận.
+- Quyết định HITL #0 → #3 và pre-flight do orchestrator đưa ra theo ủy quyền; PM + QA đã xác nhận 2026-12-23 (`q-and-a.md`, mục "Căn cứ xác nhận").
 
 ## 7. Bài học (Lessons learned)
 
@@ -141,7 +141,8 @@ Các hạng mục dưới đây ngoài phạm vi hay ngân sách của đợt n�
 | Hạng mục | Mục đích (rủi ro hay khoảng trống được phủ) | Điều kiện trước khi làm | Ước lượng |
 |---|---|---|---|
 | Lặp stress ×2, soak ×2 | Đủ ≥ 3 lần cho NFR-4, NFR-5, NFR-8, NFR-9 | Pre-flight mới; khoảng 78 phút máy | M |
-| Spike với cơ sở dữ liệu 2 CPU và `preAllocatedVUs` = 400 | Tách nguyên nhân O-07: thiếu CPU cơ sở dữ liệu hay cấp VU giữa chừng; có lần spike hợp lệ để chấm NFR-6, NFR-7 | Môi trường mới (dấu vân tay khác, baseline mới); HITL #2 duyệt kịch bản | M |
+| Spike chạy lại cùng môi trường, `preAllocatedVUs` = `maxVUs` = 1 020 (nhịp đỉnh 100/giây × W 10 s ở ngưỡng) | Đường (b) của Q17: có lần spike hợp lệ để chấm NFR-6, NFR-7; tách nguyên nhân O-07 (cấp VU giữa chừng hay hệ thống); check ở đỉnh 0,979–0,987 ở lần 2, 3 cho thấy NFR-7 có thể không đạt | "Chốt HITL #2 (bổ sung 1)" duyệt dòng SCN-09 (và SCN-06); pre-flight mới; baseline ×3 mới vì `code_hash` đổi; khoảng 35 phút máy | M |
+| Spike với cơ sở dữ liệu 2 CPU | Kiểm giả thuyết thiếu CPU cơ sở dữ liệu (mục 8) | Chỉ sau hạng mục trên, khi nó cho thấy nguyên nhân phía hệ thống; môi trường mới (dấu vân tay khác, baseline mới) | M |
 | Baseline ở trạng thái dữ liệu đầy (nạp trước tới 5 000 pizza) | Kết luận RQ-1 khi bảng đã chạm trần, so với baseline dưới trần (Q14) | Lệnh nạp dữ liệu riêng, không qua k6; dọn sau | S |
 | Breakpoint | Đo năng lực tối đa (nhịp làm gãy) | Mọi loại khác có kết luận; người duyệt quyết ở pre-flight (PF-02) | S |
 | Chấm sao, hành trình đầy đủ | Phủ endpoint "chưa phủ" | Requirement mới, mô hình tải có tỉ trọng hành trình | M |
@@ -149,18 +150,20 @@ Các hạng mục dưới đây ngoài phạm vi hay ngân sách của đợt n�
 
 ## Cần người duyệt quyết
 
-| Việc | Vì sao | Đề xuất | Hạn |
+Chủ đồ án giao project-manager và qa-reviewer quyết thay; ba việc đã quyết ngày 2026-12-23.
+
+| Việc | Vì sao | Quyết định | Ngày |
 |---|---|---|---|
-| Chấp nhận ngoại lệ Q15: NFR-4 → NFR-9 không có kết luận đạt / không đạt | Định nghĩa xong của pipeline (`docs/qa-kit/pipeline-performance-k6.md` mục 11) không có ngoại lệ; ngoại lệ do orchestrator duyệt theo ủy quyền | Chấp nhận khi điền ngày xác nhận dòng HITL #1; hay giao hạng mục "Lặp stress ×2, soak ×2" và spike cấu hình mới (mục 9) | 2026-12-30 |
-| Xác nhận 5 dòng bảng "Cổng ủy quyền" (`q-and-a.md`) | Cổng HITL #0 → #3 và pre-flight do orchestrator quyết theo ủy quyền; PM, QA đã xem (`reviews/pm/20261223-closing.md`, `qa-runs/quickpizza-recommendation/reviews/review-final.md`) | Đọc trước dòng HITL #1 (ngưỡng) và HITL #3 (spike không thành bug) | 2026-12-30 |
-| Duyệt báo cáo này | Tiêu chí kết thúc cần người duyệt | Duyệt cùng lúc với hai việc trên | 2026-12-30 |
+| Ngoại lệ Q15: NFR-4 → NFR-9 không có kết luận đạt / không đạt | Định nghĩa xong của pipeline (`docs/qa-kit/pipeline-performance-k6.md` mục 11) không có ngoại lệ; ngoại lệ do orchestrator duyệt theo ủy quyền | Chấp nhận. NFR-4, NFR-5, NFR-8, NFR-9: lệch do ngân sách, duyệt trước lần chạy, một lần đạt với dư lớn; lặp ×2 ở mục 9. NFR-6, NFR-7: chạy lại sau khi sửa cấu hình VU (Q17, đường b), hoãn sang mục 9; không đổi thành quan sát, không ghi "không đạt" (lý do ở Q17) | 2026-12-23 |
+| Xác nhận 5 dòng bảng "Cổng ủy quyền" (`q-and-a.md`) | Cổng HITL #0 → #3 và pre-flight do orchestrator quyết theo ủy quyền | Xác nhận cả 5 dòng, không đổi quyết định nào; căn cứ ở `q-and-a.md` mục "Căn cứ xác nhận" | 2026-12-23 |
+| Duyệt báo cáo này | Tiêu chí kết thúc cần người duyệt | Duyệt sau khi ghi hai quyết định trên vào báo cáo | 2026-12-23 |
 
 ## Phụ lục cho đội AI agent
 
 - Commit của các lần chạy: `05dd267`; kết quả: `f08194f`.
 - Testware dùng lại được (CK-CLOSE-02): `k6/journeys/pizza.js` (tag `phase`), `scenarios.csv` (ca đối chứng theo hình), `scripts/host-snapshot.mjs`; baseline ×3 trong `run-results/` làm mốc so.
 - Dọn môi trường (CK-CLOSE-03): `docker compose down -v --remove-orphans` sau đợt; container, volume, mạng `qa-perf_*` đã xoá; ảnh giữ lại.
-- Số `BUG-xx` trống tiếp theo: BUG-01; `Qn` tiếp theo: Q17.
+- Số `BUG-xx` trống tiếp theo: BUG-01; `Qn` tiếp theo: Q18.
 
 ## Notes (Ghi chú)
 
@@ -172,3 +175,4 @@ Các hạng mục dưới đây ngoài phạm vi hay ngân sách của đợt n�
 |---|---|---|
 | 2026-12-23 | Tạo báo cáo | Bước 9 |
 | 2026-12-23 | Spike ghi là k6 không đưa đủ nhịp, nguyên nhân chưa tách được (tóm tắt, bảng phủ, O-07, khuyến nghị); thêm người duyệt, mục "Cần người duyệt quyết", bài học `preAllocatedVUs`; sửa số dòng cổng (5), p95 canary (5,4 ms), câu Gitleaks | Review hoàn tất B1, B2, C1, C2, D1; review cuối C1, C2; review PM PM-20261223-15 |
+| 2026-12-23 | Người duyệt, tiêu chí kết thúc (đóng có ngoại lệ, 5/5 cổng xác nhận), mục "Cần người duyệt quyết" ghi quyết định; mục 9 tách hạng mục spike thành chạy lại sửa cấu hình VU (Q17) và cơ sở dữ liệu 2 CPU | Chủ đồ án giao project-manager, qa-reviewer quyết ngoại lệ Q15, Q17, xác nhận cổng, duyệt báo cáo |

@@ -40,7 +40,7 @@ Lý do không chạy tải trên bản demo công khai: tải lớn vào hệ th
 |---|---|---|---|
 | RQ-1: đạt ngưỡng ở tải mong đợi (10 gợi ý/giây)? | average-load ×3, 5 phút | p95 109,1 / 109,2 / 109,3 ms (ngưỡng 1 000 ms); lỗi 0 %; check 100 % | NFR-1 → NFR-3 **đạt** |
 | RQ-2: chịu tải căng (50/giây)? | stress, 1 lần, 8 phút | p95 115 ms (ngưỡng 10 s); lỗi 0; CPU ứng dụng 116 / 200 %, cơ sở dữ liệu 77 / 100 % | Đạt ngưỡng ở lần duy nhất; `slo.md`: chưa đủ bằng chứng (dưới 3 lần) |
-| RQ-3: chịu đột biến (đỉnh 100/giây)? | spike, 3 lần, 4 phút | Cả ba lần k6 không đưa đủ nhịp: bỏ 150–229 iteration; p95 ở đỉnh 2,1–2,9 s; check 0,979–0,998; cơ sở dữ liệu chạm trần 1 CPU | **Chưa trả lời trọn**: hệ thống chậm rõ ở đỉnh, nhưng số iteration bị bỏ gần bằng số VU k6 khởi tạo giữa chừng, chưa tách được phần do hệ thống; NFR-6, NFR-7 N/A; quan sát O-07, không phải bug |
+| RQ-3: chịu đột biến (đỉnh 100/giây)? | spike, 3 lần, 4 phút | Cả ba lần k6 không đưa đủ nhịp: bỏ 150–229 iteration; p95 ở đỉnh 2,1–2,9 s; check 0,979–0,998; cơ sở dữ liệu chạm trần 1 CPU | **Chưa trả lời trọn**: hệ thống chậm rõ ở đỉnh, nhưng số iteration bị bỏ gần bằng số VU k6 khởi tạo giữa chừng, chưa tách được phần do hệ thống; NFR-6, NFR-7 N/A, chờ chạy lại sau khi sửa cấu hình VU (Q17); quan sát O-07, không phải bug |
 | RQ-4: chạy lâu có suy giảm? | soak, 1 lần, 30 phút | p95 127 ms; theo phần 120 / 129 / 130 ms; RAM không tăng dần | Không thấy suy giảm dần; tăng khoảng 8 % khi bảng dữ liệu chạm trần rồi giữ |
 
 | Ca đối chứng | Lỗi có chủ đích | Kết quả |
@@ -52,7 +52,7 @@ Lý do không chạy tải trên bản demo công khai: tải lớn vào hệ th
 
 - Không có bug: không NFR nào vượt ngưỡng ở ≥ 3 lần chạy hợp lệ. Spike là quan sát O-07: độ trễ và CPU phía máy chủ tăng cùng lúc, log ứng dụng có lỗi `context canceled` khi đọc cơ sở dữ liệu.
 - Giới hạn: ngưỡng và số nghiệp vụ là giả định có trích dẫn; k6 và hệ thống cùng máy; baseline đo khi dữ liệu dưới trần 5 000 pizza; stress, soak chỉ một lần theo ngân sách (75–130 phút máy, đã dùng khoảng 80).
-- Các quyết định ở cổng HITL #0 → #3 và pre-flight do orchestrator đưa ra theo ủy quyền của chủ đồ án, chờ PM và QA xác nhận trước 2026-12-30 (`q-and-a.md`, bảng "Cổng ủy quyền").
+- Các quyết định ở cổng HITL #0 → #3 và pre-flight do orchestrator đưa ra theo ủy quyền của chủ đồ án; project-manager và qa-reviewer xác nhận thay chủ đồ án ngày 2026-12-23 (`q-and-a.md`, bảng "Cổng ủy quyền" và mục "Căn cứ xác nhận"). Feature đóng có ngoại lệ: NFR-4, NFR-5, NFR-8, NFR-9 một lần đạt (Q15); NFR-6, NFR-7 chờ chạy lại spike sau khi sửa cấu hình VU (Q17, báo cáo mục 9).
 
 Chi tiết: `docs/test-completion-report-20261223.md`; `qa-runs/quickpizza-recommendation/triage.md`, `slo.md`.
 
@@ -245,3 +245,4 @@ QuickPizza phát hành theo Apache-2.0, k6 theo AGPL-3.0, PostgreSQL theo Postgr
 |---|---|
 | 2026-12-23 | Tạo README của đồ án |
 | 2026-12-23 | Kết quả spike (RQ-3) ghi là k6 không đưa đủ nhịp, nguyên nhân chưa tách được (review hoàn tất B1) |
+| 2026-12-23 | Cổng ủy quyền đã xác nhận; NFR-6, NFR-7 chờ chạy lại theo Q17 |
