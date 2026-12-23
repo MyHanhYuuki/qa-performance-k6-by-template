@@ -3,7 +3,7 @@
 Nhật ký dùng AI của đồ án: AI đã làm gì, sai ở đâu, người kiểm soát thế nào.
 
 - **Công cụ**: Claude Code (orchestrator và agent theo bước trong một phiên; qa-reviewer, project-manager chạy là agent con độc lập); k6, QuickPizza, PostgreSQL trong Docker; không dùng MCP
-- **Số mục**: 5 (#1 → #5)
+- **Số mục**: 6 (#1 → #6)
 - **Cách ghi**: mỗi mục một dòng ở "Tổng hợp"; mục quan trọng có thêm phần "Chi tiết"
 
 ## Tổng hợp
@@ -14,6 +14,7 @@ Nhật ký dùng AI của đồ án: AI đã làm gì, sai ở đâu, người k
 | 3 | 2026-12-23 | Bước 1: số nghiệp vụ, NFR, mô hình tải, kế hoạch test | Đề xuất 180 000 lượt/ngày, 20 % giờ cao điểm, ngưỡng 1 s / 10 s theo mốc Nielsen, tỉ lệ lỗi 1 %, hệ số stress 5, spike 10; tính VU theo định luật Little | Bản đầu gộp mọi loại test vào một NFR nên `build-slo` trộn stress, spike, soak vào kết luận ở tải mong đợi (PM-1, Nghiêm trọng); `maxVUs` không đo được tới ngưỡng 10 s; baseline từ cơ sở dữ liệu gần rỗng chưa được hỏi; priority gắn 1:1 với severity (C-16) | Ba agent con độc lập (qa-reviewer bước 1, qa-reviewer kế hoạch, project-manager) phát hiện; NFR tách theo loại test, Q14, Q15 thêm; ngưỡng chốt trước lần chạy, commit trước lần chạy chính thức; PM + QA xác nhận sau đợt |
 | 4 | 2026-12-23 | Bước 3, 4: script, lần nháp, 14 lần chạy chính thức, phân loại | Thêm tag `phase` và `scripts/host-snapshot.mjs`; 6 lần nháp (5 ca đối chứng đỏ đúng); chạy chính thức theo thứ tự smoke → đối chứng → baseline ×3 → stress → spike → soak; lặp spike 2 lần; phân tích hai phía cho spike | Spike ra `load-not-delivered` ở cả 3 lần nên NFR-6, NFR-7 không chấm được; không tăng `preAllocatedVUs` rồi chạy lại cho "hợp lệ" (đổi kịch bản sau khi thấy kết quả, PF-08); số request trên 1 s ở bản nháp triage ghi sai, sửa theo histogram trước commit | Quyết định HITL #3 theo Q15 (đã duyệt trước khi chạy); review executor, defects (agent con độc lập) |
 | 5 | 2026-12-23 | Đóng đồ án: báo cáo, README, quét bí mật | Viết báo cáo hoàn tất, README, chạy CI cục bộ, Gitleaks chế độ `git` và `dir` bằng ảnh ghim digest | Gitleaks lần đầu báo 2 dòng `generic-api-key` ở test đơn vị của code mẫu (token demo công khai `default` của QuickPizza dùng làm dữ liệu test); ghi `.gitleaksignore` theo dấu vân tay kèm lý do, quét lại `git` và `dir`: không còn phát hiện | Review cuối, review hoàn tất, PM cuối đợt (agent con độc lập) |
+| 6 | 2026-12-23 | Review cuối, review báo cáo hoàn tất, review PM đóng đợt | qa-reviewer, project-manager (agent con độc lập) đọc lại 14 file kết quả bằng script riêng, đối chiếu báo cáo, README | Báo cáo và README viết spike thành "hệ thống không giữ được nhịp" trong khi `triage.md` ghi hai nguyên nhân chưa tách được; báo cáo trỏ mục "Cần người duyệt quyết" không có; lệch số nhỏ (số dòng cổng, p95 canary) | Sửa câu chữ, thêm mục quyết định cho chủ đồ án; không đổi ngưỡng, `nfr.csv` hay kết quả; chủ đồ án xác nhận cổng trước 2026-12-30 |
 
 ## Chi tiết
 
